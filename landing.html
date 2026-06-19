@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finverse</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+  .hero {
+    max-width: var(--max-w); margin: 0 auto; padding: 90px 24px 70px;
+    text-align: center;
+  }
+  .hero .eyebrow {
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--cipher);
+    text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 22px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .hero .eyebrow::before, .hero .eyebrow::after { content: ''; width: 26px; height: 1px; background: var(--cipher); }
+  .hero h1 {
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.14; font-weight: 700; min-height: 2.3em; max-width: 880px; margin: 0 auto;
+  }
+  .scramble-char { color: var(--primary-bright); }
+  .hero p.lede {
+    max-width: 560px; margin: 22px auto 0; color: var(--text-dim); font-size: 1.05rem; line-height: 1.6;
+  }
+  .hero .hero-actions { display: flex; gap: 14px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .hero .hero-actions .btn-primary { width: auto; padding: 16px 30px; }
+  .hero .hero-actions .btn-secondary { padding: 16px 26px; }
+
+  section { max-width: var(--max-w); margin: 0 auto; padding: 70px 24px; }
+  section.alt { background: rgba(255,255,255,0.015); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: none; }
+  section.alt > .inner { max-width: var(--max-w); margin: 0 auto; }
+
+  .section-head { margin-bottom: 40px; }
+  .section-head .eyebrow { font-family: var(--font-mono); font-size: 0.78rem; color: var(--cipher); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+  .section-head h2 { font-size: 1.9rem; }
+  .section-head p { color: var(--text-dim); margin-top: 8px; max-width: 560px; }
+
+  /* feature grid */
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feature-card {
+    padding: 28px; border-radius: var(--radius-md); background: var(--surface-raised);
+    border: 1px solid var(--border); transition: transform 0.25s, border-color 0.25s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: var(--border-bright); }
+  .feature-card .icon {
+    width: 46px; height: 46px; border-radius: 12px; background: rgba(99,102,241,0.14);
+    color: var(--primary-bright); display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; margin-bottom: 18px;
+  }
+  .feature-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .feature-card p { color: var(--text-dim); font-size: 0.92rem; line-height: 1.55; }
+
+  /* FAQ accordion */
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+  .faq-q {
+    width: 100%; text-align: left; padding: 20px 24px; background: transparent; border: none;
+    color: var(--text); font-size: 0.98rem; font-weight: 600; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .faq-q i { color: var(--cipher); transition: transform 0.3s; flex-shrink: 0; }
+  .faq-item.open .faq-q i { transform: rotate(45deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; padding: 0 24px; }
+  .faq-item.open .faq-a { max-height: 220px; padding: 0 24px 22px; }
+  .faq-a p { color: var(--text-dim); font-size: 0.92rem; line-height: 1.65; }
+
+  /* cyber briefs */
+  .brief-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .brief-card {
+    border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    background: var(--surface-raised); display: flex; flex-direction: column;
+  }
+  .brief-card .tag-bar { padding: 18px 22px 0; display: flex; justify-content: space-between; align-items: center; }
+  .brief-card .tag {
+    font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 10px; border-radius: 100px; font-weight: 600;
+  }
+  .tag.critical { background: rgba(244,63,94,0.14); color: #fb7185; }
+  .tag.advisory { background: rgba(245,158,11,0.14); color: #fbbf24; }
+  .tag.update   { background: rgba(45,212,191,0.14); color: var(--cipher); }
+  .brief-card .read-time { font-size: 0.76rem; color: var(--text-faint); }
+  .brief-card .content { padding: 16px 22px 22px; flex: 1; display: flex; flex-direction: column; }
+  .brief-card h3 { font-size: 1.02rem; margin-bottom: 10px; line-height: 1.35; }
+  .brief-card p { color: var(--text-dim); font-size: 0.88rem; line-height: 1.6; flex: 1; }
+  .brief-card .src { margin-top: 16px; font-size: 0.76rem; color: var(--text-faint); display: flex; align-items: center; gap: 6px; }
+
+  .cta-band {
+    margin: 0 auto; max-width: var(--max-w); padding: 0 24px 90px;
+  }
+  .cta-inner {
+    border-radius: var(--radius-lg); padding: 56px 40px; text-align: center;
+    background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(45,212,191,0.10));
+    border: 1px solid var(--border-bright);
+  }
+  .cta-inner h2 { font-size: 1.8rem; margin-bottom: 12px; }
+  .cta-inner p { color: var(--text-dim); margin-bottom: 26px; }
+  .cta-inner .btn-primary { width: auto; padding: 16px 32px; margin: 0 auto; }
+
+  @media (max-width: 860px) {
+    .feature-grid, .brief-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"><i class="fas fa-circle-info"></i> </div>
+
+<nav class="navbar">
+  <div class="brand"><i class="fas fa-shield-halved"></i> CIPHER<span class="accent">VAULT</span></div>
+  <div class="nav-links" id="navLinks">
+    <a class="nav-link" href="#faq">FAQ</a>
+    <a class="nav-link" href="#briefs">Cyber Briefs</a>
+    <a class="nav-cta" href="vault.html"><i class="fas fa-vault"></i> Enter Vault</a>
+    <button class="nav-logout" onclick="cvLogout()"><i class="fas fa-right-from-bracket"></i> Logout</button>
+  </div>
+  <button class="nav-burger" onclick="document.getElementById('navLinks').classList.toggle('mobile-open')"><i class="fas fa-bars"></i></button>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">SIGNED IN AS <span id="userName" class="mono">—</span></div>
+  <h1 data-text="Every secret you keep, kept by you alone." id="heroHeadline"> </h1>
+  <p class="lede">Finverse encrypts and decrypts entirely inside your browser using AES-256. Nothing you type is ever sent to a server — not the payload, not the passphrase.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="vault.html" style="text-decoration:none; display:inline-flex;"><i class="fas fa-lock"></i> Open the Vault</a>
+    <a class="btn-secondary" href="#faq" style="text-decoration:none;"><i class="fas fa-circle-question"></i> How it works</a>
+  </div>
+</header>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">WHY Finverse</div>
+    <h2>Built for people who don't trust the cloud with their secrets</h2>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon"><i class="fas fa-laptop-code"></i></div>
+      <h3>100% local execution</h3>
+      <p>Every encryption and decryption operation runs in your browser's own JavaScript engine. No payload ever leaves your device.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon"><i class="fas fa-key"></i></div>
+      <h3>Passphrase-derived keys</h3>
+      <p>Your passphrase is used to derive a unique AES-256 key on the fly — it's never stored, logged, or transmitted anywhere.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon"><i class="fas fa-clock-rotate-left"></i></div>
+      <h3>Session-only history</h3>
+      <p>Recent operations are kept in memory for this session only, and vanish the moment you close the tab or log out.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="inner">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Frequently asked questions</h2>
+      <p>Everything people usually ask before trusting us with their data.</p>
+    </div>
+    <div class="faq-list" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q">Does CipherVault ever see my passphrase? <i class="fas fa-plus"></i></button>
+        <div class="faq-a"><p>No. Encryption and decryption happen entirely in your browser. Your passphrase is used locally to derive a key and is discarded the moment the operation finishes — it's never sent anywhere.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What happens if I forget my passphrase? <i class="fas fa-plus"></i></button>
+        <div class="faq-a"><p>There's no recovery option, by design. Since nothing is stored on a server, no one — including us — can reset or reveal it. Keep your passphrase somewhere safe.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Which encryption standard does the vault use? <i class="fas fa-plus"></i></button>
+        <div class="faq-a"><p>CipherVault uses AES (Advanced Encryption Standard) with a 256-bit key, the same algorithm used by banks and governments to protect classified data.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Is my login account stored on a server? <i class="fas fa-plus"></i></button>
+        <div class="faq-a"><p>This demo build stores account records locally in your browser for convenience. For production use, you'd connect this front end to a real authentication backend.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I use CipherVault offline? <i class="fas fa-plus"></i></button>
+        <div class="faq-a"><p>Yes, once the page and its scripts are loaded, the core encrypt/decrypt workflow needs no internet connection since all the work happens on your device.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="briefs">
+  <div class="section-head">
+    <div class="eyebrow">CYBER BRIEFS</div>
+    <h2>Security habits worth keeping</h2>
+    <p>Short, practical notes on staying safe — not a live news feed, just good habits worth a periodic refresher.</p>
+  </div>
+  <div class="brief-grid">
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag critical">Habit</span><span class="read-time">2 min read</span></div>
+      <div class="content">
+        <h3>Reusing passwords is the #1 way accounts get taken over</h3>
+        <p>A single leaked password gets tried against every other site you use. A password manager with unique, generated passphrases per site closes this gap entirely.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag advisory">Advisory</span><span class="read-time">3 min read</span></div>
+      <div class="content">
+        <h3>Phishing has moved from email to texts and chat apps</h3>
+        <p>Urgent "verify your account" messages with shortened links remain the most common way credentials get stolen — slow down before tapping anything that creates time pressure.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag update">Standard</span><span class="read-time">4 min read</span></div>
+      <div class="content">
+        <h3>Why AES-256 remains the industry baseline</h3>
+        <p>Decades after its adoption, AES-256 has no known practical break — its risk today comes almost entirely from weak passphrases, not the cipher itself.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag advisory">Advisory</span><span class="read-time">2 min read</span></div>
+      <div class="content">
+        <h3>Two-factor authentication stops most automated takeovers</h3>
+        <p>Even a leaked password becomes far less useful to an attacker once a second factor like an authenticator app is required to sign in.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag critical">Habit</span><span class="read-time">3 min read</span></div>
+      <div class="content">
+        <h3>Public Wi-Fi is fine — unencrypted traffic on it isn't</h3>
+        <p>Sticking to HTTPS sites and using a trusted VPN on open networks removes most of the realistic risk of using a café or airport hotspot.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+    <article class="brief-card">
+      <div class="tag-bar"><span class="tag update">Standard</span><span class="read-time">3 min read</span></div>
+      <div class="content">
+        <h3>Backups are part of your security posture, not separate from it</h3>
+        <p>Ransomware's leverage disappears the moment you can restore your files from a backup that wasn't connected when the attack happened.</p>
+        <div class="src"><i class="fas fa-shield-halved"></i> CipherVault Security Digest</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="cta-band">
+  <div class="cta-inner">
+    <h2>Ready to encrypt something?</h2>
+    <p>Jump into the vault and protect your first payload in under a minute.</p>
+    <a class="btn-primary" href="vault.html" style="text-decoration:none; display:inline-flex;"><i class="fas fa-vault"></i> Open the Vault</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="socials">
+    <a href="https://yugnanda.netlify.app" target="_blank" aria-label="Instagram"><i class="fa-solid fa-code"></i></a>
+    <a href="https://linkedin.com/in/yugnanda" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+    <a href="https://github.com/YugNanda" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
+  </div>
+  <p class="credit">System Engineered by <span>Yug Nanda</span></p>
+  <p class="fine-print">ALL DATA IS PROCESSED LOCALLY. NO SERVER STORAGE.</p>
+</footer>
+
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+  const session = cvRequireAuth();
+  if (session) document.getElementById('userName').textContent = session.name || session.email;
+
+  window.addEventListener('load', () => cvScrambleOnLoad('#heroHeadline'));
+
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>

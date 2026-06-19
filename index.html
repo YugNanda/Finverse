@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinVerse</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+  body { display: flex; min-height: 100vh; overflow-x: hidden; }
+
+  .auth-layout { display: flex; width: 100%; min-height: 100vh; }
+
+  /* ---------- left brand panel ---------- */
+  .brand-panel {
+    flex: 1.05;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 56px;
+    background: linear-gradient(165deg, #07091578 0%, #03040a 70%);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .cipher-stream {
+    position: absolute; inset: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--cipher);
+    opacity: 0.08;
+    white-space: pre-wrap;
+    word-break: break-all;
+    pointer-events: none;
+    padding: 20px;
+    user-select: none;
+  }
+
+  .brand-panel .top { position: relative; z-index: 2; }
+  .brand-panel .brand { font-size: 1.6rem; }
+
+  .brand-panel .pitch { position: relative; z-index: 2; max-width: 460px; }
+  .brand-panel .pitch .eyebrow {
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--cipher);
+    text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-panel .pitch .eyebrow::before {
+    content: ''; width: 26px; height: 1px; background: var(--cipher);
+  }
+  .brand-panel .pitch h1 {
+    font-size: clamp(2rem, 3.4vw, 2.7rem);
+    line-height: 1.12;
+    font-weight: 700;
+    min-height: 2.3em;
+  }
+  .scramble-char { color: var(--primary-bright); }
+
+  .pitch-stats {
+    display: flex; gap: 32px; margin-top: 38px; position: relative; z-index: 2;
+  }
+  .pitch-stats .stat-num {
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--text);
+  }
+  .pitch-stats .stat-label {
+    font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;
+  }
+
+  /* ---------- right form panel ---------- */
+  .form-panel {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .auth-card { width: 100%; max-width: 440px; padding: 44px; }
+
+  .tab-group {
+    display: flex; background: rgba(0,0,0,0.3); padding: 6px;
+    border-radius: var(--radius-md); margin-bottom: 30px;
+  }
+  .tab {
+    flex: 1; padding: 12px; border: none; background: transparent;
+    color: var(--text-dim); font-weight: 600; cursor: pointer;
+    border-radius: 10px; transition: 0.25s; font-size: 0.9rem;
+  }
+  .tab.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(99,102,241,0.35); }
+
+  .auth-card h2 { font-size: 1.5rem; margin-bottom: 6px; }
+  .auth-card .sub { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 28px; }
+
+  .form-view { display: none; }
+  .form-view.active { display: block; animation: fadeUp 0.35s ease; }
+
+  @keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  .strength-meter { display: flex; gap: 5px; margin-top: 10px; }
+  .strength-meter span { flex:1; height: 4px; border-radius: 4px; background: var(--border); transition: background 0.25s; }
+
+  .switch-line { text-align: center; margin-top: 22px; font-size: 0.88rem; color: var(--text-dim); }
+  .switch-line button { background: none; border: none; color: var(--cipher); font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+
+  @media (max-width: 900px) {
+    .brand-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"><i class="fas fa-circle-info"></i> </div>
+
+<div class="auth-layout">
+
+  <section class="brand-panel">
+    <pre class="cipher-stream" id="cipherStream"></pre>
+
+    <div class="top">
+      <div class="brand"><i class="fas fa-shield-halved"></i> Finverse<span class="accent"></span></div>
+    </div>
+
+    <div class="pitch">
+      <div class="eyebrow">AES-256 · CLIENT-SIDE ONLY</div>
+      <h1 data-text="Your data, decrypted by no one but you." id="pitchHeadline"> </h1>
+      <div class="pitch-stats">
+        <div>
+          <div class="stat-num">256-bit</div>
+          <div class="stat-label">Encryption strength</div>
+        </div>
+        <div>
+          <div class="stat-num">0</div>
+          <div class="stat-label">Servers touched</div>
+        </div>
+        <div>
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Processed in-browser</div>
+        </div>
+      </div>
+    </div>
+
+    <div></div>
+  </section>
+
+  <section class="form-panel">
+    <div class="auth-card glass-card">
+
+      <div class="tab-group">
+        <button class="tab active" id="loginTab" onclick="switchForm('login')">LOG IN</button>
+        <button class="tab" id="signupTab" onclick="switchForm('signup')">SIGN UP</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="form-view active" id="loginView">
+        <h2>Welcome back</h2>
+        <p class="sub">Enter your credentials to access your vault.</p>
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@domain.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Passphrase</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="Enter your passphrase" autocomplete="current-password">
+            <i class="fas fa-eye eye" onclick="togglePass('loginPass', this)"></i>
+          </div>
+          <div class="field-error" id="loginError"></div>
+        </div>
+
+        <button class="btn-primary" onclick="handleLogin()">
+          <i class="fas fa-right-to-bracket"></i> Enter Vault
+        </button>
+
+        <p class="switch-line">No account yet? <button onclick="switchForm('signup')">Create one</button></p>
+      </div>
+
+      <!-- SIGNUP -->
+      <div class="form-view" id="signupView">
+        <h2>Create your vault</h2>
+        <p class="sub">Your passphrase never leaves this browser.</p>
+
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" id="signupName" placeholder="Yug Nanda" autocomplete="name">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="signupEmail" placeholder="you@domain.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Passphrase</label>
+          <div class="pass-wrap">
+            <input type="password" id="signupPass" placeholder="Create a strong passphrase" autocomplete="new-password" oninput="checkStrength(this.value)">
+            <i class="fas fa-eye eye" onclick="togglePass('signupPass', this)"></i>
+          </div>
+          <div class="strength-meter"><span></span><span></span><span></span><span></span></div>
+          <div class="field-hint" id="strengthHint">Use 8+ characters with numbers and symbols.</div>
+        </div>
+        <div class="field">
+          <label>Confirm passphrase</label>
+          <input type="password" id="signupConfirm" placeholder="Re-enter your passphrase" autocomplete="new-password">
+          <div class="field-error" id="signupError"></div>
+        </div>
+
+        <button class="btn-primary" onclick="handleSignup()">
+          <i class="fas fa-user-shield"></i> Create Account
+        </button>
+
+        <p class="switch-line">Already have a vault? <button onclick="switchForm('login')">Log in</button></p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+  // ambient cipher stream backdrop
+  (function fillStream() {
+    const el = document.getElementById('cipherStream');
+    const chars = "ABCDEF0123456789";
+    let out = "";
+    for (let i = 0; i < 900; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+      if (i % 8 === 7) out += " ";
+      if (i % 64 === 63) out += "\n";
+    }
+    el.textContent = out;
+  })();
+
+  window.addEventListener('load', () => {
+    cvScrambleOnLoad('#pitchHeadline');
+  });
+
+  function switchForm(which) {
+    document.getElementById('loginTab').classList.toggle('active', which === 'login');
+    document.getElementById('signupTab').classList.toggle('active', which === 'signup');
+    document.getElementById('loginView').classList.toggle('active', which === 'login');
+    document.getElementById('signupView').classList.toggle('active', which === 'signup');
+  }
+
+  function togglePass(id, icon) {
+    const field = document.getElementById(id);
+    const toText = field.type === 'password';
+    field.type = toText ? 'text' : 'password';
+    icon.classList.toggle('fa-eye', !toText);
+    icon.classList.toggle('fa-eye-slash', toText);
+  }
+
+  function checkStrength(val) {
+    const bars = document.querySelectorAll('.strength-meter span');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if (/\d/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const colors = ["var(--danger)", "var(--danger)", "#f59e0b", "var(--success)"];
+    const labels = ["Too short", "Weak — add numbers or symbols", "Decent — add a symbol for full strength", "Strong passphrase"];
+
+    bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : 'var(--border)');
+    document.getElementById('strengthHint').textContent = val ? labels[Math.max(score - 1, 0)] : "Use 8+ characters with numbers and symbols.";
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const errorEl = document.getElementById('loginError');
+    errorEl.style.display = 'none';
+
+    if (!email || !pass) {
+      errorEl.textContent = "Enter both your email and passphrase.";
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const result = cvLogin(email, pass);
+    if (!result.ok) {
+      errorEl.textContent = result.message;
+      errorEl.style.display = 'block';
+      cvToast(result.message, 'danger');
+      return;
+    }
+
+    cvToast('Welcome back. Unlocking your vault…', 'success');
+    setTimeout(() => window.location.href = 'landing.html', 700);
+  }
+
+  function handleSignup() {
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const pass = document.getElementById('signupPass').value;
+    const confirm = document.getElementById('signupConfirm').value;
+    const errorEl = document.getElementById('signupError');
+    errorEl.style.display = 'none';
+
+    if (!name || !email || !pass || !confirm) {
+      errorEl.textContent = "Please fill in every field.";
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (pass.length < 8) {
+      errorEl.textContent = "Passphrase must be at least 8 characters.";
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (pass !== confirm) {
+      errorEl.textContent = "Passphrases don't match.";
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const result = cvSignup(name, email, pass);
+    if (!result.ok) {
+      errorEl.textContent = result.message;
+      errorEl.style.display = 'block';
+      cvToast(result.message, 'danger');
+      return;
+    }
+
+    cvToast('Vault created. Welcome, ' + name.split(' ')[0] + '.', 'success');
+    setTimeout(() => window.location.href = 'landing.html', 700);
+  }
+
+  // enter key submits the active form
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (document.getElementById('loginView').classList.contains('active')) handleLogin();
+    else handleSignup();
+  });
+</script>
+</body>
+</html>
